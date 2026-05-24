@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PCOS + Zepbound Tracker</title>
+
+<style>
+:root{
+  --bg1:#f3efff; --bg2:#edf7ff; --bg3:#fff6f9;
+  --card:rgba(255,255,255,.92);
+  --border:rgba(181,160,255,.30);
+  --shadow:rgba(140,120,210,.14);
+  --purple:#b8a4ff; --sky:#a9d6ff; --pink:#f4b3d8;
+  --yellow:#ffe59a; --lilac:#d7c7ff; --mint:#a9e6cf;
+  --text:#362f4a; --muted:#8a80a4;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+
+body{
+  font-family:"Segoe UI",system-ui,sans-serif;
+  color:var(--text);
+  padding:16px;
+  background:
+    radial-gradient(800px 400px at 10% 0%, var(--bg2), transparent 60%),
+    radial-gradient(800px 400px at 90% 10%, var(--bg1), transparent 60%),
+    radial-gradient(900px 500px at 50% 100%, var(--bg3), transparent 60%),
+    linear-gradient(135deg,#f6f3ff 0%,#eef8ff 50%,#fff0f6 100%);
+  min-height:100vh;
+}
+
+h1{
+  text-align:center;
+  font-size:1.05rem;
+  color:#8b74d6;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  margin-bottom:4px;
+}
+
+.subtitle{
+  text-align:center;
+  font-size:.72rem;
+  color:var(--muted);
+  margin-bottom:18px;
+}
+
+.tabs{
+  display:flex;
+  gap:6px;
+  justify-content:center;
+  margin-bottom:16px;
+  flex-wrap:wrap;
+}
+
+.tab{
+  background:rgba(255,255,255,.75);
+  border:1.5px solid rgba(181,160,255,.35);
+  color:#8a80a4;
+  font-size:.7rem;
+  font-weight:800;
+  padding:7px 14px;
+  border-radius:999px;
+  cursor:pointer;
+}
+
+.tab.active{
+  background:linear-gradient(135deg,var(--purple),var(--sky));
+  color:#fff;
+  border-color:transparent;
+}
+
+.view{display:none;}
+.view.active{display:block;}
+
+.sections{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.section,.panel,.simple-card{
+  background:var(--card);
+  border-radius:16px;
+  border:1px solid var(--border);
+  box-shadow:0 8px 20px var(--shadow);
+  overflow:hidden;
+}
+
+.section-header{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 14px 10px;
+  cursor:pointer;
+  position:relative;
+}
+
+.section-header::after{
+  content:"";
+  position:absolute;
+  top:0; left:0; right:0;
+  height:4px;
+  background:linear-gradient(90deg,var(--c),#fff);
+}
+
+.section-icon{font-size:1.2rem;}
+
+.section-title{
+  flex:1;
+  font-weight:800;
+  font-size:.82rem;
+  text-transform:uppercase;
+  color:#6f5fb1;
+}
+
+.section-time{
+  font-size:.65rem;
+  color:var(--muted);
+  font-weight:600;
+}
+
+.chevron{
+  font-size:.7rem;
+  color:var(--muted);
+  transition:.2s;
+}
+
+.section.open .chevron{transform:rotate(180deg);}
+
+.section-body{
+  display:none;
+  padding:10px 14px 14px;
+  flex-direction:column;
+  gap:8px;
+}
+
+.section.open .section-body{display:flex;}
+
+.item{
+  display:flex;
+  gap:8px;
+  padding:7px 10px;
+  border-radius:12px;
+  cursor:pointer;
+}
+
+.item:hover{background:rgba(255,255,255,.6);}
+
+.cb{
+  width:14px;height:14px;min-width:14px;
+  border-radius:4px;
+  border:1.5px solid rgba(160,140,230,.4);
+  background:white;
+  margin-top:2px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.item.done .cb{
+  background:var(--c);
+  border-color:var(--c);
+}
+
+.item.done .cb::after{
+  content:"✓";
+  font-size:9px;
+  color:white;
+}
+
+.item.done .item-text{
+  opacity:.38;
+  text-decoration:line-through;
+}
+
+.item-text{
+  flex:1;
+  font-size:.74rem;
+  line-height:1.4;
+}
+
+.tag{
+  display:inline-block;
+  font-size:.58rem;
+  font-weight:800;
+  padding:1px 6px;
+  border-radius:999px;
+  margin-left:4px;
+  background:#f4f0ff;
+  color:#7f68d3;
+}
+
+.info-card{
+  background:#fbf9ff;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:9px 12px;
+  font-size:.72rem;
+  line-height:1.6;
+}
+
+.avoid{color:#d07080;font-weight:700;}
+
+.divider{
+  height:1px;
+  background:var(--border);
+  margin:4px 0;
+}
+
+.simple-card{
+  padding:14px 16px;
+  margin-top:12px;
+}
+
+.simple-card h3{
+  font-size:.78rem;
+  font-weight:900;
+  color:#8b74d6;
+  margin-bottom:10px;
+}
+
+.simple-item{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:.74rem;
+  margin-bottom:6px;
+}
+
+.simple-dot{
+  width:7px;height:7px;
+  border-radius:50%;
+  background:var(--purple);
+}
+
+.heart-note{
+  text-align:center;
+  font-size:.75rem;
+  color:#9a80cc;
+  margin-top:14px;
+  font-style:italic;
+  line-height:1.6;
+}
+
+.btn-row{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin-top:14px;
+  flex-wrap:wrap;
+}
+
+.btn,.save-btn{
+  border:none;
+  border-radius:999px;
+  cursor:pointer;
+  font-weight:800;
+}
+
+.btn{
+  background:white;
+  border:1.5px solid rgba(181,160,255,.45);
+  color:#7f68d3;
+  font-size:.72rem;
+  padding:8px 16px;
+}
+
+.panel{
+  padding:14px 16px;
+  margin-bottom:12px;
+}
+
+.panel h3{
+  font-size:.76rem;
+  font-weight:900;
+  color:#8b74d6;
+  margin-bottom:4px;
+  text-transform:uppercase;
+}
+
+.hint{
+  font-size:.66rem;
+  color:var(--muted);
+  margin-bottom:12px;
+  line-height:1.5;
+}
+
+.field{margin-bottom:12px;}
+
+.field label{
+  display:block;
+  font-size:.68rem;
+  font-weight:800;
+  color:#6a5e8c;
+  margin-bottom:5px;
+}
+
+input,textarea{
+  width:100%;
+  border:1.5px solid rgba(181,160,255,.4);
+  background:white;
+  border-radius:10px;
+  padding:8px 10px;
+  font-size:.78rem;
+  color:var(--text);
+  font-family:inherit;
+}
+
+textarea{
+  resize:vertical;
+  min-height:48px;
+}
+
+.scale-row{
+  display:flex;
+  gap:6px;
+}
+
+.scale-btn{
+  flex:1;
+  border:1.5px solid rgba(181,160,255,.4);
+  background:white;
+  border-radius:9px;
+  padding:7px 0;
+  font-weight:800;
+  color:#8a80a4;
+  cursor:pointer;
+}
+
+.scale-btn.sel{
+  background:linear-gradient(135deg,var(--purple),var(--sky));
+  color:white;
+}
+
+.save-btn{
+  width:100%;
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  color:white;
+  padding:11px 0;
+}
+
+.log-entry{
+  background:#fbf9ff;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:10px 12px;
+  margin-bottom:8px;
+  font-size:.7rem;
+  line-height:1.6;
+}
+
+.log-date{
+  font-weight:900;
+  color:#8b74d6;
+}
+
+.log-weight{
+  float:right;
+  font-weight:900;
+  color:#7f68d3;
+}
+
+.log-del{
+  font-size:.62rem;
+  color:#c98fae;
+  cursor:pointer;
+  font-weight:800;
+  display:inline-block;
+  margin-top:4px;
+}
+
+.empty-note{
+  font-size:.7rem;
+  color:var(--muted);
+  font-style:italic;
+  text-align:center;
+  padding:14px 0;
+}
+
+.med-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:9px 11px;
+  border-radius:12px;
+  background:#fbf9ff;
+  border:1px solid var(--border);
+  margin-bottom:8px;
+}
+
+.med-info{flex:1;}
+
+.med-name{
+  font-size:.76rem;
+  font-weight:800;
+}
+
+.med-sub{
+  font-size:.64rem;
+  color:var(--muted);
+}
+
+.med-toggle{
+  border:1.5px solid rgba(181,160,255,.5);
+  background:white;
+  color:#8a80a4;
+  font-size:.66rem;
+  font-weight:800;
+  padding:6px 12px;
+  border-radius:999px;
+  cursor:pointer;
+}
+
+.med-toggle.done{
+  background:linear-gradient(135deg,var(--mint),var(--sky));
+  color:white;
+}
+
+@media(min-width:700px){
+  .sections{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+  }
+  .section.full{grid-column:1/-1;}
+}
+</style>
+</head>
+
+<body>
+
+<h1>🌸 PCOS + Zepbound Tracker</h1>
+<p class="subtitle">Gentle · Hormone-supportive · Phone-friendly</p>
+
+<div class="tabs">
+  <button class="tab active" data-view="today">Today</button>
+  <button class="tab" data-view="weighin">Weigh-in</button>
+  <button class="tab" data-view="symptoms">Symptoms</button>
+  <button class="tab" data-view="meds">Meds</button>
+</div>
+
+<div class="view active" id="view-today">
+  <div class="sections" id="sections"></div>
+
+  <div class="simple-card">
+    <h3>🌱 Simple Version — If Overwhelmed</h3>
+    <div class="simple-item"><div class="simple-dot"></div>Protein at every meal</div>
+    <div class="simple-item"><div class="simple-dot"></div>Drink water throughout the day</div>
+    <div class="simple-item"><div class="simple-dot"></div>Walk a little — even 10 min counts</div>
+    <div class="simple-item"><div class="simple-dot"></div>Sleep earlier when possible</div>
+    <div class="simple-item"><div class="simple-dot"></div>Zepbound weekly — same day each week 💉</div>
+    <div class="simple-item"><div class="simple-dot"></div>Rotate injection sites weekly 💉</div>
+    <div class="simple-item"><div class="simple-dot"></div>Weigh once weekly only ⚖️</div>
+    <div class="simple-item"><div class="simple-dot"></div>Track nausea, appetite, mood & energy 📝</div>
+    <div class="simple-item"><div class="simple-dot" style="background:var(--pink)"></div>Be gentle with yourself 💙</div>
+  </div>
+
+  <p class="heart-note">
+    Your body has been under stress for years.<br>
+    This plan is about support — not punishment. 💙
+  </p>
+
+  <div class="btn-row">
+    <button class="btn" onclick="resetToday()">↺ Reset today</button>
+    <button class="btn" onclick="window.print()">🖨 Print</button>
+  </div>
+</div>
+
+<div class="view" id="view-weighin">
+  <div class="panel">
+    <h3>⚖️ Weekly Weigh-in</h3>
+    <p class="hint">Once a week only — same day, same time. The trend matters more than one number.</p>
+
+    <div class="field">
+      <label>Date</label>
+      <input type="date" id="wi-date"/>
+    </div>
+
+    <div class="field">
+      <label>Weight</label>
+      <input type="number" id="wi-weight" step="0.1" placeholder="e.g. 170.0"/>
+    </div>
+
+    <div class="field">
+      <label>Note</label>
+      <textarea id="wi-note" placeholder="Sleep, period, bloating, stress, etc."></textarea>
+    </div>
+
+    <button class="save-btn" onclick="saveWeighin()">Save weigh-in</button>
+  </div>
+
+  <div class="panel">
+    <h3>🗒️ History</h3>
+    <div id="wi-log"></div>
+  </div>
+</div>
+
+<div class="view" id="view-symptoms">
+  <div class="panel">
+    <h3>📝 Daily Symptom Check-in</h3>
+    <p class="hint">Track what matters: nausea, appetite, mood, energy, bloating, cravings.</p>
+
+    <div class="field">
+      <label>Date</label>
+      <input type="date" id="sy-date"/>
+    </div>
+
+    <div class="field"><label>Nausea 0–5</label><div class="scale-row" data-scale="nausea"></div></div>
+    <div class="field"><label>Appetite 0–5</label><div class="scale-row" data-scale="appetite"></div></div>
+    <div class="field"><label>Mood 0–5</label><div class="scale-row" data-scale="mood"></div></div>
+    <div class="field"><label>Energy 0–5</label><div class="scale-row" data-scale="energy"></div></div>
+
+    <div class="field">
+      <label>Notes</label>
+      <textarea id="sy-note" placeholder="Bloating, cravings, digestion, sleep…"></textarea>
+    </div>
+
+    <button class="save-btn" onclick="saveSymptom()">Save check-in</button>
+  </div>
+
+  <div class="panel">
+    <h3>🗒️ Recent Check-ins</h3>
+    <div id="sy-log"></div>
+  </div>
+</div>
+
+<div class="view" id="view-meds">
+  <div class="panel">
+    <h3>💉 Medication</h3>
+    <p class="hint">Tap to mark done. Keep Zepbound on the same day each week.</p>
+    <div id="med-list"></div>
+  </div>
+
+  <div class="panel">
+    <h3>💊 Supplements</h3>
+    <div id="supp-list"></div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "pcos_zepbound_tracker_v1";
+
+const defaultState = {
+  today:{},
+  meds:{},
+  weighins:[],
+  symptoms:[],
+  symptomDraft:{}
+};
+
+function loadState(){
+  try{
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultState;
+  }catch{
+    return defaultState;
+  }
+}
+
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+let state = loadState();
+
+function todayStr(){
+  const d = new Date();
+  const offset = d.getTimezoneOffset();
+  return new Date(d - offset * 60000).toISOString().slice(0,10);
+}
+
+const COLOR = {
+  morning:"#a9d6ff",
+  midday:"#b7c3ff",
+  afternoon:"#ffe59a",
+  evening:"#f4b3d8",
+  zepbound:"#d7c7ff",
+  sleep:"#c8b8ff",
+  mindset:"#ffd6ec"
+};
+
+const sections = [
+{
+  color:COLOR.morning, icon:"☀️", title:"Morning", time:"8–10 AM",
+  items:[
+    {id:"m1",text:"Drink water first thing 💧",tag:"hydration"},
+    {id:"m2",text:"Breakfast with ~25g protein",tag:"priority"},
+    {id:"m3",text:"Take supplements / vitamins",tag:"meds"}
+  ],
+  info:[
+    "Easy breakfast: Greek yogurt, eggs, protein shake, oatmeal + protein powder.",
+    "Protein helps energy, hair, metabolism, cravings, and muscle."
+  ]
+},
+{
+  color:COLOR.midday, icon:"📚", title:"Midday", time:"12–2 PM",
+  items:[
+    {id:"d1",text:"Eat lunch — protein + fiber + carbs",tag:"fuel"},
+    {id:"d2",text:"10–20 min walk after lunch 🚶",tag:"PCOS"}
+  ],
+  info:[
+    "Lunch idea: chicken rice bowl, tuna sandwich, soup, salad with protein.",
+    "Walking after meals helps insulin, digestion, bloating, and stress."
+  ]
+},
+{
+  color:COLOR.afternoon, icon:"☕", title:"Afternoon", time:"3–6 PM",
+  items:[
+    {id:"a1",text:"Have a snack — don’t skip it",tag:"important"},
+    {id:"a2",text:"Drink water or electrolytes",tag:"hydration"},
+    {id:"a3",text:"Short walk or stretch if stressed",tag:"optional"}
+  ],
+  info:[
+    "Snack ideas: protein bar, apple + peanut butter, cheese stick, nuts, yogurt.",
+    "Avoid starving all afternoon — it can lead to nausea or overeating later."
+  ]
+},
+{
+  color:COLOR.evening, icon:"🌙", title:"Evening", time:"7–10 PM",
+  items:[
+    {id:"e1",text:"Eat a lighter dinner than before Zepbound",tag:"key"},
+    {id:"e2",text:"Avoid greasy / huge / fast meals",tag:"nausea"},
+    {id:"e3",text:"Short walk after dinner if possible",tag:"optional"}
+  ],
+  info:[
+    "Dinner ideas: salmon + rice, chicken bowl, soup, tofu stir fry."
+  ]
+},
+{
+  color:COLOR.zepbound, icon:"💉", title:"Zepbound Day", time:"Weekly",
+  items:[
+    {id:"z1",text:"Hydrate well before injection",tag:"before"},
+    {id:"z2",text:"Eat a light protein meal before",tag:"before"},
+    {id:"z3",text:"Relax — no intense plans after",tag:"before"},
+    {id:"z4",text:"Rest if nausea or tiredness hits",tag:"after"},
+    {id:"z5",text:"Rotate injection site: stomach / thigh / arm",tag:"weekly"}
+  ],
+  info:[
+    "Use the same day each week. Rotate the site each time."
+  ]
+},
+{
+  color:COLOR.sleep, icon:"😴", title:"Sleep Routine", time:"Goal: 12–1 AM",
+  items:[
+    {id:"s1",text:"Reduce doom-scrolling 1 hour before bed",tag:"key"},
+    {id:"s2",text:"No health panic Googling at night",tag:"key"},
+    {id:"s3",text:"Optional shower + calming music",tag:"optional"}
+  ],
+  info:[
+    "Sleep helps PCOS, insulin resistance, cravings, and mood."
+  ]
+},
+{
+  color:COLOR.mindset, icon:"💜", title:"Mindset Check", time:"Daily", full:true,
+  items:[
+    {id:"mn1",text:"Not punishing myself today",tag:"✓"},
+    {id:"mn2",text:"Not over-exercising out of guilt",tag:"✓"},
+    {id:"mn3",text:"Emotions may feel stronger — that’s normal",tag:"✓"},
+    {id:"mn4",text:"Weigh only once weekly",tag:"balance"},
+    {id:"mn5",text:"Did my symptom check-in",tag:"check-in"}
+  ],
+  info:[
+    "First goals: less bloating, less food noise, steadier appetite, feeling more in control."
+  ]
+}
+];
+
+function renderToday(){
+  const container = document.getElementById("sections");
+  container.innerHTML = "";
+
+  sections.forEach(sec=>{
+    const wrap = document.createElement("div");
+    wrap.className = "section" + (sec.full ? " full" : "");
+    wrap.style.setProperty("--c", sec.color);
+
+    const header = document.createElement("div");
+    header.className = "section-header";
+    header.innerHTML = `
+      <span class="section-icon">${sec.icon}</span>
+      <span class="section-title">${sec.title}</span>
+      <span class="section-time">${sec.time}</span>
+      <span class="chevron">▼</span>
+    `;
+    header.onclick = ()=>wrap.classList.toggle("open");
+    wrap.appendChild(header);
+
+    const body = document.createElement("div");
+    body.className = "section-body";
+
+    sec.items.forEach(it=>{
+      const item = document.createElement("div");
+      item.className = "item" + (state.today[it.id] ? " done" : "");
+      item.innerHTML = `
+        <div class="cb"></div>
+        <div class="item-text">${it.text}<span class="tag">${it.tag}</span></div>
+      `;
+      item.onclick = ()=>{
+        state.today[it.id] = !state.today[it.id];
+        if(!state.today[it.id]) delete state.today[it.id];
+        saveState();
+        item.classList.toggle("done", !!state.today[it.id]);
+      };
+      body.appendChild(item);
+    });
+
+    const divider = document.createElement("div");
+    divider.className = "divider";
+    body.appendChild(divider);
+
+    sec.info.forEach(text=>{
+      const card = document.createElement("div");
+      card.className = "info-card";
+      card.textContent = text;
+      body.appendChild(card);
+    });
+
+    wrap.appendChild(body);
+    container.appendChild(wrap);
+  });
+
+  container.querySelector(".section")?.classList.add("open");
+}
+
+function resetToday(){
+  state.today = {};
+  saveState();
+  renderToday();
+}
+
+function saveWeighin(){
+  const date = document.getElementById("wi-date").value;
+  const weight = parseFloat(document.getElementById("wi-weight").value);
+  const note = document.getElementById("wi-note").value.trim();
+
+  if(!date){ alert("Pick a date."); return; }
+  if(isNaN(weight)){ alert("Enter your weight."); return; }
+
+  state.weighins = state.weighins.filter(w=>w.date!==date);
+  state.weighins.push({date,weight,note});
+  state.weighins.sort((a,b)=>a.date.localeCompare(b.date));
+  saveState();
+
+  document.getElementById("wi-weight").value = "";
+  document.getElementById("wi-note").value = "";
+  renderWeighins();
+}
+
+function deleteWeighin(date){
+  state.weighins = state.weighins.filter(w=>w.date!==date);
+  saveState();
+  renderWeighins();
+}
+
+function renderWeighins(){
+  const log = document.getElementById("wi-log");
+  log.innerHTML = "";
+
+  if(!state.weighins.length){
+    log.innerHTML = `<div class="empty-note">No weigh-ins yet 💙</div>`;
+    return;
+  }
+
+  [...state.weighins].reverse().forEach(w=>{
+    const div = document.createElement("div");
+    div.className = "log-entry";
+    div.innerHTML = `
+      <span class="log-weight">${w.weight} lb</span>
+      <span class="log-date">${fmtDate(w.date)}</span>
+      ${w.note ? `<div>${escapeHtml(w.note)}</div>` : ""}
+      <span class="log-del" onclick="deleteWeighin('${w.date}')">delete</span>
+    `;
+    log.appendChild(div);
+  });
+}
+
+function buildScales(){
+  document.querySelectorAll(".scale-row").forEach(row=>{
+    const key = row.dataset.scale;
+    row.innerHTML = "";
+    for(let i=0;i<=5;i++){
+      const btn = document.createElement("button");
+      btn.className = "scale-btn";
+      btn.textContent = i;
+      btn.onclick = ()=>{
+        state.symptomDraft[key] = i;
+        row.querySelectorAll(".scale-btn").forEach(b=>b.classList.remove("sel"));
+        btn.classList.add("sel");
+      };
+      row.appendChild(btn);
+    }
+  });
+}
+
+function saveSymptom(){
+  const date = document.getElementById("sy-date").value;
+  if(!date){ alert("Pick a date."); return; }
+
+  const d = state.symptomDraft;
+
+  state.symptoms = state.symptoms.filter(s=>s.date!==date);
+  state.symptoms.push({
+    date,
+    nausea:d.nausea ?? null,
+    appetite:d.appetite ?? null,
+    mood:d.mood ?? null,
+    energy:d.energy ?? null,
+    note:document.getElementById("sy-note").value.trim()
+  });
+  state.symptoms.sort((a,b)=>a.date.localeCompare(b.date));
+  state.symptomDraft = {};
+  saveState();
+
+  document.getElementById("sy-note").value = "";
+  document.querySelectorAll(".scale-btn").forEach(b=>b.classList.remove("sel"));
+  renderSymptoms();
+}
+
+function deleteSymptom(date){
+  state.symptoms = state.symptoms.filter(s=>s.date!==date);
+  saveState();
+  renderSymptoms();
+}
+
+function renderSymptoms(){
+  const log = document.getElementById("sy-log");
+  log.innerHTML = "";
+
+  if(!state.symptoms.length){
+    log.innerHTML = `<div class="empty-note">No symptom check-ins yet 💙</div>`;
+    return;
+  }
+
+  [...state.symptoms].reverse().forEach(s=>{
+    const div = document.createElement("div");
+    div.className = "log-entry";
+    const v = x => x === null ? "–" : x;
+    div.innerHTML = `
+      <span class="log-date">${fmtDate(s.date)}</span>
+      <div>Nausea ${v(s.nausea)} · Appetite ${v(s.appetite)} · Mood ${v(s.mood)} · Energy ${v(s.energy)}</div>
+      ${s.note ? `<div>${escapeHtml(s.note)}</div>` : ""}
+      <span class="log-del" onclick="deleteSymptom('${s.date}')">delete</span>
+    `;
+    log.appendChild(div);
+  });
+}
+
+const meds = [
+  {id:"zepbound", name:"Zepbound", sub:"Weekly injection · rotate site"}
+];
+
+const supplements = [
+  {id:"probiotic", name:"Probiotic", sub:"Morning or with food"},
+  {id:"vitamin", name:"Vitamin / Multivitamin", sub:"With meal"},
+  {id:"electrolytes", name:"Electrolytes", sub:"As needed for hydration"},
+  {id:"magnesium", name:"Magnesium glycinate", sub:"Optional evening"}
+];
+
+function renderMeds(){
+  const today = todayStr();
+
+  const medList = document.getElementById("med-list");
+  medList.innerHTML = "";
+  meds.forEach(m=>medList.appendChild(medRow(m,today)));
+
+  const suppList = document.getElementById("supp-list");
+  suppList.innerHTML = "";
+  supplements.forEach(m=>suppList.appendChild(medRow(m,today)));
+}
+
+function medRow(m,today){
+  const done = state.meds[m.id] === today;
+  const row = document.createElement("div");
+  row.className = "med-row";
+  row.innerHTML = `
+    <div class="med-info">
+      <div class="med-name">${m.name}</div>
+      <div class="med-sub">${m.sub}${state.meds[m.id] ? " · last: " + fmtDate(state.meds[m.id]) : ""}</div>
+    </div>
+    <button class="med-toggle ${done ? "done" : ""}">${done ? "Done ✓" : "Mark done"}</button>
+  `;
+  row.querySelector("button").onclick = ()=>{
+    if(state.meds[m.id] === today){
+      delete state.meds[m.id];
+    }else{
+      state.meds[m.id] = today;
+    }
+    saveState();
+    renderMeds();
+  };
+  return row;
+}
+
+function fmtDate(s){
+  const [y,m,d] = s.split("-");
+  return `${m}/${d}/${y.slice(2)}`;
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"]/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;"
+  }[c]));
+}
+
+document.querySelectorAll(".tab").forEach(tab=>{
+  tab.onclick = ()=>{
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+    tab.classList.add("active");
+    document.getElementById("view-"+tab.dataset.view).classList.add("active");
+  };
+});
+
+renderToday();
+buildScales();
+document.getElementById("wi-date").value = todayStr();
+document.getElementById("sy-date").value = todayStr();
+renderWeighins();
+renderSymptoms();
+renderMeds();
+</script>
+
+</body>
+</html>
